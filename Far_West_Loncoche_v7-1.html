@@ -416,8 +416,22 @@ input,textarea,select{font:inherit;color:inherit}
 .menu-bar{
   display:flex;flex-direction:column;gap:14px;margin-bottom:26px;
   position:sticky;top:var(--nav-h);z-index:40;
-  padding-block:12px;
-  background:linear-gradient(180deg,rgba(18,14,10,.97) 72%,rgba(18,14,10,0));
+  padding-block:13px;
+}
+/* La franja va de borde a borde de la pantalla, no solo del contenedor:
+   antes terminaba donde acaba .shell y dejaba un corte vertical seco.
+   El desenfoque + la máscara la disuelven hacia abajo en vez de cortarla. */
+.menu-bar::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:0;bottom:-28px;left:50%;width:100vw;translate:-50% 0;
+  background:rgba(20,16,11,.92);
+  backdrop-filter:blur(13px) saturate(1.15);
+  -webkit-backdrop-filter:blur(13px) saturate(1.15);
+  /* El desvanecido se mide en píxeles desde abajo, no en porcentaje: la barra
+     es más alta en móvil (pestañas + buscador) y con porcentaje el degradado
+     caía encima del buscador y se transparentaba el plato de atrás. */
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 28px),transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 28px),transparent 100%);
 }
 .search{
   position:relative;display:flex;align-items:center;
@@ -435,7 +449,19 @@ input,textarea,select{font:inherit;color:inherit}
 .search__clear{padding:8px 16px;color:var(--sand);font-size:18px;line-height:1;display:none}
 .search.has-value .search__clear{display:block}
 
-.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+/* Las pestañas se desvanecen en el borde por el que quedan platos ocultos,
+   en vez de cortarse a cuchillo contra el buscador. Las variables valen 0
+   cuando no hay nada que ocultar, así el último botón no se ve difuminado
+   sin motivo. Las clases las pone el JS según la posición del scroll. */
+.tabs{
+  --difuso-izq:0px; --difuso-der:0px;
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;
+  scroll-behavior:smooth;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--difuso-izq),#000 calc(100% - var(--difuso-der)),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 var(--difuso-izq),#000 calc(100% - var(--difuso-der)),transparent 100%);
+}
+.tabs.hay-izq{--difuso-izq:34px}
+.tabs.hay-der{--difuso-der:38px}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
   flex-shrink:0;padding:9px 17px;border-radius:999px;border:1px solid var(--line);
@@ -1032,9 +1058,11 @@ body.has-order .fab__wa{display:none}
   .fab{left:auto;right:26px;bottom:26px;width:auto}
   .fab__tab{display:none !important}
   body.has-order .fab__wa{display:grid}
-  .menu-bar{flex-direction:row;align-items:center;gap:18px}
-  .search{min-width:270px;order:2}
-  .tabs{order:1;flex:1}
+  .menu-bar{flex-direction:row;align-items:center;gap:24px}
+  .search{min-width:270px;order:2;flex-shrink:0}
+  /* min-width:0 deja que la tira encoja de verdad y active su propio scroll
+     en vez de empujar al buscador. */
+  .tabs{order:1;flex:1 1 0;min-width:0}
   .hero{min-height:88svh}
   .dish{padding:18px 16px}
   .dish__name{font-size:17px}
@@ -1061,7 +1089,7 @@ body.has-order .fab__wa{display:none}
   body::before,body::after,.hero__media,.hero__veil,.hero__video,
   .topnav,.dock,.fab,.scrim,.sheet,.lightbox,.toasts,.scrollcue,
   .promo__video,.hero__sound,.perks,.reviews-cta,.social,
-  .countdown,.tile__art,.tile__soon{display:none !important}
+  .countdown,.tile__art,.tile__soon,.menu-bar{display:none !important}
   body{background:#fff;color:#000;font-size:12px}
   .section{padding-block:14px;content-visibility:visible}
   .section__head h2,.hero h1,.card__title,.event__title{color:#000}
@@ -1849,11 +1877,23 @@ function contar(catId){
   return CARTA.filter(function(p){ return p.cat === catId; }).length;
 }
 
+var tiraTabs = $('#tabs');
+
+/* Enciende el difuminado solo del lado donde quedan pestañas fuera de vista. */
+function difuminarTabs(){
+  var resto = tiraTabs.scrollWidth - tiraTabs.clientWidth;
+  tiraTabs.classList.toggle('hay-izq', tiraTabs.scrollLeft > 4);
+  tiraTabs.classList.toggle('hay-der', resto > 4 && tiraTabs.scrollLeft < resto - 4);
+}
+tiraTabs.addEventListener('scroll', difuminarTabs, {passive:true});
+window.addEventListener('resize', difuminarTabs);
+
 function pintarTabs(){
-  $('#tabs').innerHTML = CATEGORIAS.map(function(c){
+  tiraTabs.innerHTML = CATEGORIAS.map(function(c){
     return '<button class="tab' + (c.id===filtroCat?' is-active':'') + '" role="tab" data-cat="' + c.id + '">' +
              c.label + '<span class="tab__n">' + contar(c.id) + '</span></button>';
   }).join('');
+  difuminarTabs();
 }
 
 function visibles(){
@@ -1898,12 +1938,17 @@ function pintarMenu(){
   }).join('');
 }
 
-$('#tabs').addEventListener('click', function(e){
+tiraTabs.addEventListener('click', function(e){
   var b = e.target.closest('.tab');
   if(!b) return;
   filtroCat = b.dataset.cat;
   pintarTabs();
   pintarMenu();
+  /* pintarTabs() rehace los botones, así que el scroll de la tira vuelve a
+     cero. Devolvemos la pestaña elegida al centro para no perder al usuario
+     si venía navegando por las últimas categorías. */
+  var activa = tiraTabs.querySelector('.tab.is-active');
+  if(activa && activa.scrollIntoView) activa.scrollIntoView({block:'nearest', inline:'center'});
 });
 
 var input = $('#searchInput');
