@@ -119,6 +119,10 @@ body::after{
 }
 
 h1,h2,h3,.display{font-family:var(--font-display);font-weight:400;line-height:1.04;letter-spacing:.005em}
+/* Reparto tipográfico: los títulos cortan en puntos equilibrados y los
+   párrafos evitan dejar una palabra sola en la última línea. */
+h1,h2,h3,.card__title,.event__title,.faq__q,.section__head h2{text-wrap:balance}
+p,.dish__desc,.rv__txt,.section__lead,.faq__a,.hero__tag,.fineprint{text-wrap:pretty}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
@@ -223,9 +227,13 @@ input,textarea,select{font:inherit;color:inherit}
    Mientras el video carga (o si el navegador lo bloquea) se ve la
    foto de la fachada, así el hero nunca queda en negro.
    -------------------------------------------------------------- */
+/* Se dibuja más alta que el hero (top -14% / alto 128%) para que el parallax
+   pueda desplazarla sin dejar franjas vacías arriba ni abajo. */
 .hero__media{
-  position:absolute;inset:0;z-index:-3;overflow:hidden;background-color:#1A1310;
+  position:absolute;left:0;right:0;top:-14%;height:128%;
+  z-index:-3;overflow:hidden;background-color:#1A1310;
   background-image:var(--img-fachada);background-size:cover;background-position:center 62%;
+  will-change:transform;
 }
 .hero__video{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
@@ -385,9 +393,14 @@ input,textarea,select{font:inherit;color:inherit}
 }
 .section__head h2 em{font-style:italic;color:var(--amber);font-weight:500}
 .section__lead{max-width:52ch;margin:18px auto 0;color:var(--sand);font-size:clamp(14px,3.2vw,16.5px);line-height:1.65}
-.rule{width:52px;height:3px;border-radius:2px;background:var(--amber);margin:16px auto 0;position:relative}
-.rule::before,.rule::after{content:"";position:absolute;top:50%;translate:0 -50%;width:5px;height:5px;border-radius:50%;background:var(--amber-2)}
-.rule::before{left:-13px}.rule::after{right:-13px}
+/* Filigrana de carta grabada: dos filetes que se desvanecen hacia un rombo
+   central. Dibujada en SVG para que se vea nítida en cualquier pantalla. */
+.rule{
+  width:clamp(148px,26vw,186px);height:13px;margin:20px auto 0;background:none;border-radius:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 186 13'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23BE8034' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23BE8034'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23BE8034'/%3E%3Cstop offset='1' stop-color='%23BE8034' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 6.5h62' stroke='url(%23l)' stroke-width='1.1'/%3E%3Cpath d='M120 6.5h62' stroke='url(%23r)' stroke-width='1.1'/%3E%3Ccircle cx='73' cy='6.5' r='1.7' fill='%23BE8034'/%3E%3Ccircle cx='113' cy='6.5' r='1.7' fill='%23BE8034'/%3E%3Cpath d='M93 1.4 97.9 6.5 93 11.6 88.1 6.5Z' fill='%23E4A85A'/%3E%3Cpath d='M93 4.1 95.4 6.5 93 8.9 90.6 6.5Z' fill='%2314100B' fill-opacity='.55'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+}
+.rule::before,.rule::after{content:none}
 .note{text-align:center;font-size:11.5px;color:var(--sand);opacity:.75;margin-top:22px}
 
 .reveal{
@@ -450,16 +463,30 @@ input,textarea,select{font:inherit;color:inherit}
 .dish:hover::before{transform:scaleY(1)}
 .dish.is-in-order{background:linear-gradient(90deg,rgba(224,162,78,.10),transparent 60%)}
 .dish.is-in-order::before{transform:scaleY(1)}
-.dish__name{font-size:16px;font-weight:600;color:var(--cream);display:flex;align-items:center;gap:8px;flex-wrap:wrap;transition:color .25s var(--ease)}
+.dish__main{min-width:0}
+/* Fila superior: nombre ···················· precio, como en una carta impresa.
+   La etiqueta va debajo, nunca dentro de esta fila: si se metiera aquí, en
+   móvil empujaría el precio a otra línea y el puntillado quedaría colgando. */
+.dish__head{display:flex;align-items:baseline;gap:3px 10px;flex-wrap:wrap}
+.dish__main > .pill{display:inline-block;margin-top:8px}
+.dish__name{font-size:16.5px;font-weight:600;color:var(--cream);min-width:0;transition:color .25s var(--ease)}
 .dish:hover .dish__name{color:#fff}
-.dish__desc{font-size:13px;color:var(--sand);margin-top:5px;line-height:1.5}
+/* El puntillado que une plato y precio. Se estira para ocupar el hueco. */
+.dish__leader{
+  flex:1 1 26px;min-width:26px;align-self:baseline;
+  border-bottom:2px dotted rgba(246,238,224,.2);
+  translate:0 -.34em;
+  transition:border-bottom-color .32s var(--ease);
+}
+.dish:hover .dish__leader,.dish.is-in-order .dish__leader{border-bottom-color:rgba(228,168,90,.48)}
+.dish__desc{font-size:13px;color:var(--sand);margin-top:6px;line-height:1.5;max-width:52ch}
 .dish__side{display:flex;align-items:center;gap:12px}
 .dish__price{
-  font-family:var(--font-mono);font-size:16px;font-weight:700;color:var(--amber);
+  font-family:var(--font-mono);font-size:15.5px;font-weight:700;color:var(--amber);
   white-space:nowrap;font-variant-numeric:tabular-nums;
-  transition:transform .3s var(--ease-out);
+  transition:color .3s var(--ease),text-shadow .3s var(--ease);
 }
-.dish:hover .dish__price{transform:scale(1.06)}
+.dish:hover .dish__price{color:#F3D6A6;text-shadow:0 0 18px rgba(228,168,90,.5)}
 .pill{
   font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
   padding:3px 8px;border-radius:999px;background:rgba(166,72,47,.9);color:#fff;
@@ -678,9 +705,33 @@ input,textarea,select{font:inherit;color:inherit}
   opacity:0;transform:scale(.8);transition:all .25s ease;
 }
 .tile:hover .tile__zoom{opacity:1;transform:none}
+/* Recuadros aún sin foto: se resuelven como placas grabadas con ilustración,
+   no como huecos vacíos. Cuando llegue la foto real se reemplazan igual que
+   .tile--fachada, borrando la clase --soon y su <span class="tile__art">. */
 .tile--soon{cursor:default}
 .tile--soon:hover{transform:none;box-shadow:none}
 .tile--soon .tile__title{opacity:.92}
+/* Hilo interior grabado, el detalle que hace que se lean como intencionales */
+.tile--soon::after{
+  content:"";position:absolute;inset:11px;pointer-events:none;z-index:1;
+  border:1px solid rgba(246,238,224,.09);border-radius:9px;
+}
+.tile__art{
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  color:rgba(228,168,90,.16);
+  transition:color .55s var(--ease),transform .65s var(--ease-out);
+}
+.tile__art svg{
+  width:min(42%,112px);height:auto;aspect-ratio:1/1;
+  fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;
+}
+.tile--soon:hover .tile__art{color:rgba(228,168,90,.3);transform:scale(1.06) rotate(-2deg)}
+/* Sello "Pronto" en vez de un subtítulo que suene a inacabado */
+.tile__soon{
+  display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;
+  border:1px solid rgba(228,168,90,.32);color:var(--amber);
+  font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+}
 .t-hero{grid-column:span 2;grid-row:span 2}
 .t-hero .tile__title{font-size:23px}
 .t-tall{grid-row:span 2}
@@ -690,9 +741,28 @@ input,textarea,select{font:inherit;color:inherit}
 .t-sm .tile__title{font-size:14px}
 .tile--fachada{background-image:linear-gradient(180deg,rgba(15,11,8,.08) 30%,rgba(15,11,8,.9) 100%),var(--img-fachada)}
 .tile--completo{background-image:linear-gradient(180deg,rgba(15,11,8,.05) 28%,rgba(15,11,8,.9) 100%),var(--img-completo)}
-.c1{background-image:linear-gradient(140deg,rgba(59,42,30,.6),rgba(30,20,13,.8)),linear-gradient(140deg,#4A3323,#2A1D14)}
-.c2{background-image:linear-gradient(140deg,rgba(166,72,47,.4),rgba(30,20,13,.8)),linear-gradient(140deg,#5C3624,#2A1D14)}
-.c3{background-image:linear-gradient(140deg,rgba(224,162,78,.32),rgba(30,20,13,.84)),linear-gradient(140deg,#4A3220,#221712)}
+/* Paneles de madera envejecida: veta fina + halo cálido superior + viñeta */
+.c1,.c2,.c3{
+  background-image:
+    repeating-linear-gradient(177deg,rgba(0,0,0,.15) 0 1px,transparent 1px 26px),
+    radial-gradient(115% 78% at 50% -8%,rgba(228,168,90,.16),transparent 62%),
+    radial-gradient(125% 96% at 50% 50%,transparent 42%,rgba(10,7,5,.72) 100%),
+    linear-gradient(146deg,#4A3323,#2A1D14 72%);
+}
+.c2{
+  background-image:
+    repeating-linear-gradient(177deg,rgba(0,0,0,.15) 0 1px,transparent 1px 26px),
+    radial-gradient(115% 78% at 50% -8%,rgba(192,106,61,.2),transparent 62%),
+    radial-gradient(125% 96% at 50% 50%,transparent 42%,rgba(10,7,5,.72) 100%),
+    linear-gradient(146deg,#5C3624,#2A1D14 72%);
+}
+.c3{
+  background-image:
+    repeating-linear-gradient(177deg,rgba(0,0,0,.15) 0 1px,transparent 1px 26px),
+    radial-gradient(115% 78% at 50% -8%,rgba(228,168,90,.22),transparent 62%),
+    radial-gradient(125% 96% at 50% 50%,transparent 42%,rgba(10,7,5,.74) 100%),
+    linear-gradient(146deg,#4A3220,#221712 72%);
+}
 
 /* ============================================================
    EVENTOS
@@ -718,13 +788,25 @@ input,textarea,select{font:inherit;color:inherit}
 .event__meta{font-size:13px;color:var(--sand);margin-top:3px}
 .event__actions{display:flex;gap:8px;flex-wrap:wrap}
 
-.countdown{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.countdown{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+/* Placa de bronce grabada, con la ranura de los relojes de tablilla */
 .cd{
-  min-width:56px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);
-  background:rgba(0,0,0,.34);text-align:center;
+  position:relative;overflow:hidden;
+  min-width:63px;padding:11px 11px 9px;border-radius:11px;text-align:center;
+  border:1px solid rgba(228,168,90,.2);
+  background:linear-gradient(180deg,rgba(32,23,16,.92),rgba(12,9,6,.94));
+  box-shadow:inset 0 1px 0 rgba(246,238,224,.08),0 10px 20px -14px rgba(0,0,0,.95);
 }
-.cd__n{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
-.cd__l{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--sand);margin-top:4px}
+.cd::after{
+  content:"";position:absolute;left:0;right:0;top:19px;height:1px;pointer-events:none;
+  background:rgba(0,0,0,.6);box-shadow:0 1px 0 rgba(246,238,224,.05);
+}
+.cd__n{
+  font-family:var(--font-mono);font-size:25px;font-weight:700;line-height:1;
+  color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  text-shadow:0 0 16px rgba(228,168,90,.32);
+}
+.cd__l{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--sand);margin-top:7px;opacity:.82}
 
 /* ============================================================
    UBICACIÓN
@@ -929,7 +1011,13 @@ body.has-order .fab__wa{display:none}
   .events{grid-template-columns:300px 1fr;align-items:start;gap:28px}
   .poster{margin-inline:0;position:sticky;top:calc(var(--nav-h) + 20px)}
   .events__list{display:grid;gap:14px}
-  .menu-grid{grid-template-columns:1fr 1fr;column-gap:36px}
+}
+
+/* La carta pasa a dos columnas recién cuando cada una tiene ancho de sobra
+   para que "plato ····· precio" quepa en una línea. Antes de 1000px se ve
+   mejor a una sola columna, con el puntillado bien largo. */
+@media (min-width:1000px){
+  .menu-grid{grid-template-columns:1fr 1fr;column-gap:40px}
 }
 
 /* ============================================================
@@ -967,31 +1055,34 @@ body.has-order .fab__wa{display:none}
 }
 
 /* ============================================================
-   ACCESIBILIDAD: movimiento reducido
-   ============================================================ */
-/* ============================================================
    IMPRESIÓN: menú imprimible en blanco y negro (ahorra tinta)
    ============================================================ */
 @media print{
   body::before,body::after,.hero__media,.hero__veil,.hero__video,
   .topnav,.dock,.fab,.scrim,.sheet,.lightbox,.toasts,.scrollcue,
-  .promo__video,.hero__sound,.perks,.reviews-cta,.social{display:none !important}
+  .promo__video,.hero__sound,.perks,.reviews-cta,.social,
+  .countdown,.tile__art,.tile__soon{display:none !important}
   body{background:#fff;color:#000;font-size:12px}
   .section{padding-block:14px;content-visibility:visible}
   .section__head h2,.hero h1,.card__title,.event__title{color:#000}
   .dish__price,.price-big,.kicker,.trust__num{color:#8a5a1c}
   .hero{min-height:auto;padding:20px 0;background:#fff !important}
+  .hero__in{opacity:1 !important;transform:none !important}
   .hero h1 em{-webkit-text-fill-color:#8a5a1c;color:#8a5a1c;background:none}
   .hero__tag,.dish__desc,.section__lead{color:#333}
-  .rule{background:#8a5a1c}
   a{color:#000;text-decoration:underline}
   .btn,.tab-btn{display:none}
   .add,.stepper{display:none}
+  /* El puntillado es justamente lo que hace que impreso parezca una carta */
+  .dish__leader{border-bottom-color:#b9b9b9 !important}
   .dish{page-break-inside:avoid;border-bottom:1px solid #ccc}
   .foot{padding-block:14px;border-top:1px solid #ccc;text-align:left}
   .info__row{padding:8px 0;border-bottom:1px solid #eee}
 }
 
+/* ============================================================
+   ACCESIBILIDAD: movimiento reducido
+   ============================================================ */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
   .reveal{opacity:1;transform:none}
@@ -999,6 +1090,8 @@ body.has-order .fab__wa{display:none}
   /* Sin movimiento: se queda la foto de fondo, se oculta el video */
   .hero__video{display:none}
   .btn::after{display:none}
+  /* Red de seguridad por si quedó algún desplazamiento del parallax */
+  .hero__media,.hero__in{transform:none !important;opacity:1 !important}
 }
 </style>
 </head>
@@ -1022,6 +1115,23 @@ body.has-order .fab__wa{display:none}
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5s5.2 3.9 5.2 9.1a5.2 5.2 0 0 1-10.4 0c0-1.6.7-2.9 1.6-3.7C9 10.1 9.6 12 11 12c0-3.1 1-6.2 1-9.5z"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.2"/><circle cx="8.6" cy="9.6" r="1.6"/><path d="M4 17.2l4.6-4.5 3.9 3.9 3.1-3L20.4 17"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.4"/><path d="M15.2 15.2 20.5 20.5"/></symbol>
+
+    <!-- Ilustraciones grabadas para los recuadros de galería aún sin foto -->
+    <symbol id="a-cheers" viewBox="0 0 64 64">
+      <g transform="rotate(-9 20 46)"><path d="M12 24H28v18a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z"/><path d="M28 28h3.5a4.5 4.5 0 0 1 0 9H28"/><path d="M12 24q2.5-4.5 6-2 3-3.5 6-.5 2.5-1.5 4 2.5"/><path d="M17.5 30v10M22.5 30v10"/></g>
+      <g transform="translate(64 0) scale(-1 1)"><g transform="rotate(-9 20 46)"><path d="M12 24H28v18a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z"/><path d="M28 28h3.5a4.5 4.5 0 0 1 0 9H28"/><path d="M12 24q2.5-4.5 6-2 3-3.5 6-.5 2.5-1.5 4 2.5"/><path d="M17.5 30v10M22.5 30v10"/></g></g>
+      <path d="M32 12V6M25 14l-3.2-4M39 14l3.2-4"/>
+    </symbol>
+    <symbol id="a-guitar" viewBox="0 0 64 64">
+      <path d="M32 21c-6.5 0-11 4.5-11 9.5 0 3 2 5 2 8s-3.5 5-3.5 9c0 6 5.5 10.5 12.5 10.5s12.5-4.5 12.5-10.5c0-4-3.5-6-3.5-9s2-5 2-8c0-5-4.5-9.5-11-9.5z"/>
+      <circle cx="32" cy="35" r="4.2"/><path d="M27 48h10"/>
+      <path d="M29.5 21V8M34.5 21V8M28.5 8h7V3.5h-7z"/><path d="M29.5 12h5M29.5 16h5"/>
+    </symbol>
+    <symbol id="a-wheel" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="20.5"/><circle cx="32" cy="32" r="5"/>
+      <path d="M32 11.5V27M32 37v15.5M11.5 32H27M37 32h15.5"/>
+      <path d="m35.5 28.5 11-11M28.5 28.5l-11-11M35.5 35.5l11 11M28.5 35.5l-11 11"/>
+    </symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="6" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.3 10.8 15.2 7.2M8.3 13.2l6.9 3.6"/></symbol>
     <symbol id="i-whatsapp" viewBox="0 0 24 24" data-fill="1"><path d="M17.5 14.4c-.3-.15-1.8-.9-2.1-1-.28-.1-.48-.15-.68.15s-.78.98-.96 1.18c-.18.2-.35.22-.65.08-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.67-2.08-.18-.3-.02-.46.13-.6.13-.14.3-.35.44-.53.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.5-.5-.68-.5l-.58-.02c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5s1.08 2.9 1.23 3.1c.15.2 2.1 3.2 5.1 4.5.7.3 1.26.48 1.7.62.7.22 1.36.2 1.87.12.57-.08 1.75-.72 2-1.4.25-.7.25-1.3.18-1.4-.08-.12-.28-.2-.58-.35zM12.05 21.7h-.02a9.7 9.7 0 0 1-4.95-1.35l-.36-.2-3.68.95.98-3.6-.24-.38a9.7 9.7 0 0 1-1.48-5.15c0-5.35 4.35-9.7 9.7-9.7a9.7 9.7 0 0 1 9.7 9.7 9.7 9.7 0 0 1-9.65 9.72zm8.24-17.95A11.6 11.6 0 0 0 12.05 0C5.6 0 .32 5.28.32 11.75c0 2.07.54 4.1 1.57 5.88L.2 24l6.5-1.7a11.7 11.7 0 0 0 5.34 1.35h.02c6.47 0 11.75-5.28 11.75-11.75 0-3.14-1.22-6.1-3.44-8.32z"/></symbol>
   </defs>
@@ -1233,16 +1343,25 @@ body.has-order .fab__wa{display:none}
       </button>
 
       <div class="tile t-sm c2 reveal tile--soon">
-        <span class="tile__txt"><span class="tile__title">Sed de viejo oeste</span><span class="tile__sub">Foto próximamente</span></span>
+        <span class="tile__art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#a-cheers"/></svg></span>
+        <span class="tile__txt"><span class="tile__title">Sed de viejo oeste</span><span class="tile__soon">Pronto</span></span>
       </div>
       <div class="tile t-sm c3 reveal tile--soon">
-        <span class="tile__txt"><span class="tile__title">La noche se prende</span><span class="tile__sub">Foto próximamente</span></span>
+        <span class="tile__art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#a-guitar"/></svg></span>
+        <span class="tile__txt"><span class="tile__title">La noche se prende</span><span class="tile__soon">Pronto</span></span>
       </div>
       <div class="tile t-wide c1 reveal tile--soon">
-        <span class="tile__txt"><span class="tile__title">Entre amigos</span><span class="tile__sub">Foto próximamente</span></span>
+        <span class="tile__art" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#a-wheel"/></svg></span>
+        <span class="tile__txt"><span class="tile__title">Entre amigos</span><span class="tile__soon">Pronto</span></span>
       </div>
     </div>
-    <p class="note">Los recuadros sin foto están listos para reemplazar por imágenes tuyas.</p>
+    <!-- Para reemplazar un recuadro por una foto real:
+         1) sube la foto y define una variable en :root  (--img-loquesea:url('...'))
+         2) en el div: quita  tile--soon  y la clase de color (c1/c2/c3)
+         3) borra el <span class="tile__art"> y el <span class="tile__soon">Pronto</span>
+         4) añade  data-img="--img-loquesea" data-cap="Texto del pie"
+            y cámbialo de <div> a <button> para que entre al lightbox,
+            igual que .tile--fachada. -->
   </div>
 </section>
 
@@ -1762,13 +1881,19 @@ function pintarMenu(){
       ? '<div class="stepper"><button data-menos="'+p.id+'" aria-label="Quitar uno">−</button>' +
         '<span class="stepper__q">'+q+'</span>' +
         '<button data-mas="'+p.id+'" aria-label="Agregar uno">+</button></div>'
-      : '<button class="add" data-mas="'+p.id+'" aria-label="Agregar '+p.nom+' a la comanda">+</button>';
+      : '<button class="add" data-mas="'+p.id+'" aria-label="Agregar '+esc(p.nom)+' a la comanda">+</button>';
 
     return '<article class="dish' + (q > 0 ? ' is-in-order' : '') + '">' +
-      '<div><div class="dish__name">' + p.nom +
-        (p.tag ? '<span class="pill' + (p.veg?' pill--veg':'') + '">' + p.tag + '</span>' : '') +
-      '</div><div class="dish__desc">' + p.desc + '</div></div>' +
-      '<div class="dish__side"><span class="dish__price">' + clp(p.precio) + '</span>' + control + '</div>' +
+      '<div class="dish__main">' +
+        '<p class="dish__head">' +
+          '<span class="dish__name">' + esc(p.nom) + '</span>' +
+          '<span class="dish__leader" aria-hidden="true"></span>' +
+          '<span class="dish__price">' + clp(p.precio) + '</span>' +
+        '</p>' +
+        (p.tag ? '<span class="pill' + (p.veg?' pill--veg':'') + '">' + esc(p.tag) + '</span>' : '') +
+        '<p class="dish__desc">' + esc(p.desc) + '</p>' +
+      '</div>' +
+      '<div class="dish__side">' + control + '</div>' +
     '</article>';
   }).join('');
 }
@@ -1856,7 +1981,7 @@ function pintarTicket(){
       '<div class="stepper"><button data-menos="'+id+'" aria-label="Quitar uno">−</button>' +
       '<span class="stepper__q">'+l.q+'</span>' +
       '<button data-mas="'+id+'" aria-label="Agregar uno">+</button></div>' +
-      '<div><div class="ticket__name">'+l.plato.nom+'</div>' +
+      '<div><div class="ticket__name">'+esc(l.plato.nom)+'</div>' +
       '<div class="ticket__unit">'+clp(l.plato.precio)+' c/u</div></div>' +
       '<div class="ticket__sum">'+clp(l.q * l.plato.precio)+'</div>' +
     '</div>';
@@ -2189,12 +2314,34 @@ var topnav = $('#topnav'), barra = $('#progress');
 var secciones = ['menu','promos','resenas','galeria','eventos','ubicacion','faq'];
 var enlaces = $$('#navlinks a').concat($$('#dock a'));
 
+/* Parallax del hero: el fondo se desplaza más lento que el contenido y el
+   texto se desvanece al salir. Solo transform y opacity, que el navegador
+   resuelve en la GPU, así que no cuesta fluidez. */
+var heroEl = $('.hero'), heroMedia = $('.hero__media'), heroIn = $('.hero__in');
+var hayMovimiento = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function parallaxHero(y){
+  if(!hayMovimiento || !heroEl || !heroMedia) return;
+  var h = heroEl.offsetHeight;
+  if(y > h){                       // ya pasamos el hero: no seguimos calculando
+    if(heroIn) heroIn.style.opacity = '0';
+    return;
+  }
+  heroMedia.style.transform = 'translate3d(0,' + (y * 0.14).toFixed(2) + 'px,0)';
+  if(heroIn){
+    heroIn.style.transform = 'translate3d(0,' + (y * 0.08).toFixed(2) + 'px,0)';
+    heroIn.style.opacity = Math.max(0, 1 - y / (h * 0.68)).toFixed(3);
+  }
+}
+
 function onScroll(){
   var y = window.scrollY;
   topnav.classList.toggle('is-stuck', y > 60);
 
   var alto = document.documentElement.scrollHeight - window.innerHeight;
   barra.style.width = (alto > 0 ? (y/alto)*100 : 0) + '%';
+
+  parallaxHero(y);
 
   var activa = '';
   secciones.forEach(function(id){
@@ -2205,7 +2352,16 @@ function onScroll(){
     a.classList.toggle('is-active', a.getAttribute('href') === '#' + activa);
   });
 }
-window.addEventListener('scroll', onScroll, {passive:true});
+
+/* Agrupamos el trabajo en un solo fotograma: el navegador puede disparar
+   cientos de eventos de scroll por segundo y no tiene sentido recalcular
+   más de una vez por cuadro. */
+var pendiente = false;
+window.addEventListener('scroll', function(){
+  if(pendiente) return;
+  pendiente = true;
+  requestAnimationFrame(function(){ pendiente = false; onScroll(); });
+}, {passive:true});
 
 var io = new IntersectionObserver(function(entries){
   entries.forEach(function(e){
