@@ -1,0 +1,6 @@
+# Backups manuales
+*.BACKUP.html
+
+# Sistema
+.DS_Store
+Thumbs.db
