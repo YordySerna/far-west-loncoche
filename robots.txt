@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://farwest.cl/sitemap.xml

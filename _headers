@@ -1,0 +1,16 @@
+# Cabeceras que Netlify aplica al servir el sitio.
+# Mejora seguridad y velocidad — Google Lighthouse las revisa.
+
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# El video pesa ~2MB: guardarlo un año en caché evita re-descargas
+/images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
