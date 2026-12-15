@@ -1,0 +1,27 @@
+﻿FUENTES DE IMÃGENES Y VIDEO â€” Far West Bistro & Pub Â· Loncoche
+Actualizado el 15-12-2026.
+
+ACTIVOS PROPIOS DE FAR WEST (extraÃ­dos del repo YordySerna/far-west-loncoche)
+- logo-farwest.png (300Ã—300): Logo oficial de Far West (crÃ¡neo de bÃºfalo).
+- fachada.jpg (1100Ã—825): Fachada real en Av. Barros Arana 802, Loncoche.
+- completo.jpg (677Ã—670): Completo italiano con papas fritas y jugo natural.
+- video-loop.mp4 (1,98 MB): Video ambiental de fondo en portada.
+
+FOTOS DE REFERENCIA (FotoRadar 2.0 Â· Pexels License Â· sin caras ni marcas)
+Se reemplazan cuando Yordy tome las fotos propias de platos y barra del local.
+- menu-dia.jpg (1400Ã—933, 173 KB) Â· Mike C Â· Pexels License Â· https://www.pexels.com/es-es/foto/deliciosa-sarten-de-chorizo-con-queso-fundido-40048148/
+- parrilla.jpg (1200Ã—800, 113 KB) Â· Mike C Â· Pexels License Â· https://www.pexels.com/es-es/foto/asar-un-filete-a-la-parrilla-40048121/
+- cerveza.jpg (1200Ã—800, 103 KB) Â· Ana Iherina Â· Pexels License Â· https://www.pexels.com/es-es/foto/alcohol-cerveza-bebida-bebida-alcoholica-13229769/
+- schop.jpg (1200Ã—800, 82 KB) Â· Lucas Porras Â· Pexels License Â· https://www.pexels.com/es-es/foto/camarero-sirviendo-cerveza-de-barril-por-la-noche-29081908/
+- coctel.jpg (1200Ã—800, 71 KB) Â· Mike C Â· Pexels License Â· https://www.pexels.com/es-es/foto/barman-preparando-una-bebida-refrescante-39948651/
+- brasas.jpg (1400Ã—788, 136 KB) Â· ricardo rojas Â· Pexels License Â· https://www.pexels.com/es-es/foto/bistec-a-la-parrilla-sizzling-en-llamas-en-el-salvador-37346719/
+
+
+--- Fotos referenciales por plato (FotoRadar 2.0, 15-12-2026) ---
+- images/plato-cazuela.jpg: Plato Cazuela de vacuno (Menú del Día) | Autor: Yang Hao | Licencia: Pexels License | https://www.pexels.com/es-es/foto/vegetales-verduras-cena-almuerzo-10692537/
+- images/plato-salmon.jpg: Plato Salmón a las finas hierbas (Menú del Día) | Autor: RDNE Stock project | Licencia: Pexels License | https://www.pexels.com/es-es/foto/comida-pez-pescado-peces-8964280/
+- images/plato-empanadas.jpg: Plato Empanadas de pino (Carta) | Autor: jessica olivella | Licencia: Pexels License | https://www.pexels.com/es-es/foto/empanadas-argentinas-tradicionales-en-tabla-de-madera-36905236/
+- images/plato-papas.jpg: Plato Papas Far West (Carta) | Autor: Willians Huerta | Licencia: Pexels License | https://www.pexels.com/es-es/foto/patatas-gajo-crujientes-con-ketchup-en-un-bol-negro-35017891/
+- images/plato-tabla.jpg: Plato Tabla de quesos y embutidos (Carta) | Autor: Jose  Prada | Licencia: Pexels License | https://www.pexels.com/es-es/foto/desayuno-bol-tazon-cuenco-20522418/
+- images/plato-lomo.jpg: Plato Lomo a lo pobre (Carta) | Autor: Mike C | Licencia: Pexels License | https://www.pexels.com/es-es/foto/asar-un-filete-a-la-parrilla-40048121/
+- images/plato-volcan.jpg: Plato Volcán de chocolate (Carta) | Autor: pedro furtado | Licencia: Pexels License | https://www.pexels.com/es-es/foto/pastel-de-chocolate-lava-gourmet-con-helado-33674414/
