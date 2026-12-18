@@ -869,10 +869,21 @@
       <span>Total estimado</span>
       <strong id="totalValue">$0</strong>
     </div>
-    <div class="modos" id="modeChoice" role="group" aria-label="Modalidad del pedido">
-      <button type="button" data-mode="local" class="is-on">Local</button>
-      <button type="button" data-mode="retiro">Retiro</button>
-      <button type="button" data-mode="delivery">Delivery</button>
+    <div class="grupo-comanda">
+      <span class="grupo-comanda__lbl">Modalidad</span>
+      <div class="modos" id="modeChoice" role="radiogroup" aria-label="Modalidad del pedido">
+        <button type="button" role="radio" aria-checked="true" data-mode="local" class="is-on">Local</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="retiro">Retiro</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="delivery">Delivery</button>
+      </div>
+    </div>
+    <div class="grupo-comanda">
+      <span class="grupo-comanda__lbl">Método de pago</span>
+      <div class="modos" id="payChoice" role="radiogroup" aria-label="Método de pago">
+        <button type="button" role="radio" aria-checked="true" data-pay="efectivo" class="is-on">Efectivo</button>
+        <button type="button" role="radio" aria-checked="false" data-pay="tarjeta">Tarjeta</button>
+        <button type="button" role="radio" aria-checked="false" data-pay="transferencia">Transferencia</button>
+      </div>
     </div>
     <input class="campo" id="clientName" type="text" placeholder="Tu nombre (opcional)" autocomplete="name">
     <textarea class="campo" id="clientNote" rows="2" placeholder="Comentarios o dirección si pides delivery…"></textarea>

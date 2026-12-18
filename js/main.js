@@ -21,6 +21,72 @@
     return '$' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
+  function padDer(txt, largo) {
+    var s = String(txt || '');
+    while (s.length < largo) s += ' ';
+    return s;
+  }
+
+  function padIzq(txt, largo) {
+    var s = String(txt || '');
+    while (s.length < largo) s = ' ' + s;
+    return s;
+  }
+
+  function envolverColumna(texto, ancho) {
+    var palabras = String(texto || '').trim().split(/\s+/);
+    var lineas = [];
+    var actual = '';
+    palabras.forEach(function (pal) {
+      if (!pal) return;
+      if (!actual) {
+        if (pal.length > ancho) {
+          lineas.push(pal.slice(0, ancho));
+          actual = pal.slice(ancho);
+        } else {
+          actual = pal;
+        }
+      } else if ((actual.length + 1 + pal.length) <= ancho) {
+        actual += ' ' + pal;
+      } else {
+        lineas.push(actual);
+        actual = pal.length > ancho ? pal.slice(0, ancho) : pal;
+      }
+    });
+    if (actual) lineas.push(actual);
+    return lineas.length ? lineas : [''];
+  }
+
+  function armarTablaWa(items, total) {
+    var W_CANT = 4;
+    var W_PROD = 15;
+    var W_VAL = 8;
+    var sep = '-----+-----------------+---------';
+    var out = [
+      '```',
+      padDer('CANT', W_CANT) + ' | ' + padDer('PRODUCTO', W_PROD) + ' | ' + padIzq('TOTAL', W_VAL),
+      sep
+    ];
+
+    items.forEach(function (it) {
+      var cantTxt = padIzq(it.qty + 'x', W_CANT);
+      var valTxt = padIzq(formatoPeso(it.qty * it.precio), W_VAL);
+      var trozos = envolverColumna(it.nombre, W_PROD);
+      trozos.forEach(function (linea, idx) {
+        out.push(
+          (idx === 0 ? cantTxt : padDer('', W_CANT)) + ' | ' +
+          padDer(linea, W_PROD) + ' | ' +
+          (idx === 0 ? valTxt : padDer('', W_VAL))
+        );
+      });
+    });
+
+    out.push(sep);
+    out.push(padDer('', W_CANT) + ' | ' + padDer('TOTAL ESTIMADO', W_PROD) + ' | ' + padIzq(formatoPeso(total), W_VAL));
+    out.push('```');
+    return out.join('\n');
+  }
+
   function normalizar(txt) {
     return (txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
@@ -143,12 +209,18 @@
     }
     if (diaWaLink) {
       var fechaTxt = diaFechaEl ? diaFechaEl.textContent.trim() : 'hoy';
-      var sufMesa = mesaActual ? ('\n• Mesa: ' + mesaActual) : '';
-      var msg = 'Hola Far West, quiero pedir el Menú del Día (' + fechaTxt + ' · ' + formatoPeso(precioDia) + '):\n' +
-        '• Fondo: ' + fondoElegido + '\n' +
-        '• Acompañamiento: ' + acompElegido + sufMesa + '\n' +
-        '(Incluye ' + entradaDia + ' y ' + postreDia + ')';
-      diaWaLink.href = 'https://wa.me/' + TEL_WA + '?text=' + encodeURIComponent(msg);
+      var tablaDia = armarTablaWa(
+        [{ qty: 1, nombre: 'Menú del Día: ' + fondoElegido + ' + ' + acompElegido, precio: precioDia }],
+        precioDia
+      );
+      var lineasDia = [
+        '*PEDIDO MENÚ DEL DÍA · FAR WEST*',
+        tablaDia,
+        '*Fecha:* ' + fechaTxt,
+        '*Incluye:* ' + entradaDia + ' y ' + postreDia
+      ];
+      if (mesaActual) lineasDia.push('*Mesa:* ' + mesaActual);
+      diaWaLink.href = 'https://wa.me/' + TEL_WA + '?text=' + encodeURIComponent(lineasDia.join('\n'));
     }
   }
 
@@ -335,6 +407,7 @@
   var ticketEl = $('#ticket');
   var totalValueEl = $('#totalValue');
   var modeChoiceEl = $('#modeChoice');
+  var payChoiceEl = $('#payChoice');
   var clientNameEl = $('#clientName');
   var clientNoteEl = $('#clientNote');
   var sendOrderBtn = $('#sendOrder');
@@ -352,13 +425,14 @@
     return { id: id, cat: cat, el: el, texto: normalizar(nom + ' ' + desc) };
   });
 
-  var estado = { pedido: {}, modo: 'local' };
+  var estado = { pedido: {}, modo: 'local', pago: 'efectivo' };
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
       if (parsed && typeof parsed.pedido === 'object') estado.pedido = parsed.pedido;
       if (parsed && parsed.modo) estado.modo = parsed.modo;
+      if (parsed && parsed.pago) estado.pago = parsed.pago;
     }
   } catch (err) { /* ignorar */ }
 
@@ -468,7 +542,17 @@
 
     if (modeChoiceEl) {
       $$('button[data-mode]', modeChoiceEl).forEach(function (b) {
-        b.classList.toggle('is-on', b.getAttribute('data-mode') === estado.modo);
+        var on = b.getAttribute('data-mode') === estado.modo;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
+
+    if (payChoiceEl) {
+      $$('button[data-pay]', payChoiceEl).forEach(function (b) {
+        var on = b.getAttribute('data-pay') === estado.pago;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
       });
     }
   }
@@ -606,6 +690,15 @@
       renderComanda();
     });
   }
+  if (payChoiceEl) {
+    payChoiceEl.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-pay]');
+      if (!b) return;
+      estado.pago = b.getAttribute('data-pay');
+      guardar();
+      renderComanda();
+    });
+  }
   if (clearOrderBtn) {
     clearOrderBtn.addEventListener('click', function () {
       estado.pedido = {};
@@ -626,17 +719,18 @@
         return;
       }
       var modTxt = { local: 'Consumo en local', retiro: 'Retiro en local', delivery: 'Delivery en Loncoche' };
+      var pagoTxt = { efectivo: 'Efectivo', tarjeta: 'Tarjeta (Mercado Pago)', transferencia: 'Transferencia' };
       var tot = 0;
-      var lines = ['Hola Far West, te envío mi pedido:'];
-      items.forEach(function (it) {
-        tot += it.qty * it.precio;
-        lines.push('• ' + it.qty + '× ' + it.nombre + ' (' + formatoPeso(it.qty * it.precio) + ')');
-      });
-      lines.push('Total estimado: ' + formatoPeso(tot));
-      lines.push('Modalidad: ' + (modTxt[estado.modo] || estado.modo));
-      if (mesaActual) lines.push('Mesa: ' + mesaActual);
-      if (nombre) lines.push('Nombre: ' + nombre);
-      if (nota) lines.push('Comentarios / Dirección: ' + nota);
+      items.forEach(function (it) { tot += it.qty * it.precio; });
+      var lines = [
+        '*PEDIDO FAR WEST*',
+        armarTablaWa(items, tot),
+        '*Modalidad:* ' + (modTxt[estado.modo] || estado.modo),
+        '*Pago:* ' + (pagoTxt[estado.pago] || estado.pago)
+      ];
+      if (mesaActual) lines.push('*Mesa:* ' + mesaActual);
+      if (nombre) lines.push('*Nombre:* ' + nombre);
+      if (nota) lines.push('*Nota / Dirección:* ' + nota);
       window.open('https://wa.me/' + TEL_WA + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     });
   }

@@ -2485,12 +2485,28 @@ body.modo-mesa .portada {
 .ticket__sub { font-family: var(--f-mono); font-size: 12.5px; color: var(--cobre); margin-top: 2px; }
 
 .sheet__foot {
-  padding: 16px 22px calc(18px + var(--safe-b));
+  padding: 14px 20px calc(16px + var(--safe-b));
   border-top: 1px solid var(--filete-osc);
   background: var(--noche);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.grupo-comanda {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.grupo-comanda__lbl {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ceniza);
 }
 
 .total {
@@ -2509,12 +2525,19 @@ body.modo-mesa .portada {
 }
 
 .modos button {
-  min-height: 42px;
+  min-height: 40px;
+  padding: 0 4px;
   border: 1px solid var(--filete-osc);
   border-radius: 2px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--ceniza);
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.modos button:hover {
+  border-color: var(--cobre);
+  color: var(--hueso);
 }
 
 .modos button.is-on {
